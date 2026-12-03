@@ -9,7 +9,7 @@ const COLORS = {
   sphere: "#FFF3EA",
   dot: "201,87,43", // rgb of the land dots
   halo: "255,170,140",
-  arc: "rgba(194,84,120,0.85)",
+  arc: "rgba(194,84,120,0.55)",
   pin: "#E2703F",
   label: "43,31,26",
 };
@@ -57,7 +57,7 @@ export default function Globe({ places }: { places: Place[] }) {
 
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const AUTO = calm ? 0 : 0.12;
-    let lon = places[0] ? places[0].lon + 60 : 20;
+    let lon = 115; // start facing East Asia, where most of the paws are
     let lat = 22;
     let vel = AUTO;
     let drag: { x: number; y: number } | null = null;
@@ -83,8 +83,11 @@ export default function Globe({ places }: { places: Place[] }) {
     };
     const visible = (r: V3) => r[2] > 0 || r[0] * r[0] + r[1] * r[1] > 1;
 
-    // Great-circle arc from home to each other place, lifted off the surface.
-    const arcs = places.slice(1).map((p) => {
+    // One great-circle arc from home to the first city of each other country
+    // (one per city gets messy fast), lifted off the surface.
+    const seen = new Set([places[0]?.country]);
+    const targets = places.slice(1).filter((p) => !seen.has(p.country) && seen.add(p.country));
+    const arcs = targets.map((p) => {
       const A = vec(places[0].lat, places[0].lon);
       const B = vec(p.lat, p.lon);
       const om = Math.acos(Math.min(1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2]));
@@ -140,8 +143,8 @@ export default function Globe({ places }: { places: Place[] }) {
       }
 
       ctx.strokeStyle = COLORS.arc;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 6]);
       arcs.forEach((at, i) => {
         ctx.beginPath();
         let pen = false;
@@ -172,22 +175,33 @@ export default function Globe({ places }: { places: Place[] }) {
       });
       ctx.setLineDash([]);
 
-      for (const p of places) {
-        const r = rot(vec(p.lat, p.lon));
-        if (r[2] < 0.05) continue;
+      // Front-most pins first, so when labels collide the nearest one wins.
+      const front = places
+        .map((p) => ({ p, r: rot(vec(p.lat, p.lon)) }))
+        .filter((o) => o.r[2] >= 0.05)
+        .sort((a, b) => b.r[2] - a.r[2]);
+      const labelBoxes: [number, number, number, number][] = [];
+      ctx.font = '600 14px "Fredoka", "Nunito", sans-serif';
+      for (const { p, r } of front) {
         const px = cx + r[0] * R;
         const py = cy - r[1] * R;
         const ph = (t * 0.8) % 1;
         ctx.strokeStyle = `rgba(226,112,63,${(1 - ph).toFixed(3)})`;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(px, py, 8 + ph * 16, 0, Math.PI * 2);
+        ctx.arc(px, py, 6 + ph * 12, 0, Math.PI * 2);
         ctx.stroke();
         ctx.fillStyle = COLORS.pin;
-        drawPaw(ctx, px, py, 18);
-        ctx.font = '600 15px "Fredoka", "Nunito", sans-serif';
-        ctx.fillStyle = `rgba(${COLORS.label},${Math.min(1, r[2] * 2).toFixed(3)})`;
-        ctx.fillText(p.city, px + 14, py - 12);
+        drawPaw(ctx, px, py, 15);
+        // Label, unless it would overlap one already drawn (e.g. Osaka / Kyoto).
+        const lw = ctx.measureText(p.city).width;
+        const box: [number, number, number, number] = [px + 12, py - 26, px + 16 + lw, py - 8];
+        const hit = labelBoxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+        if (!hit && r[2] > 0.25) {
+          labelBoxes.push(box);
+          ctx.fillStyle = `rgba(${COLORS.label},${Math.min(1, r[2] * 1.6).toFixed(3)})`;
+          ctx.fillText(p.city, px + 14, py - 12);
+        }
       }
 
       raf = requestAnimationFrame(draw);

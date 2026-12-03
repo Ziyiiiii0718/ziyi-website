@@ -8,6 +8,13 @@ import { Arrow, CodeIcon, Croissant, Heart, Paw, Plane } from "@/components/Icon
 
 const MARQUEE = ["baking", "traveling", "tiny animals", "code", "statistics"];
 
+/** Groups places by country, keeping the order they appear in profile.ts. */
+function byCountry(places: typeof profile.places) {
+  const groups = new Map<string, string[]>();
+  for (const pl of places) groups.set(pl.country, [...(groups.get(pl.country) ?? []), pl.city]);
+  return [...groups.entries()];
+}
+
 function Eyebrow({ n, children }: { n: string; children: React.ReactNode }) {
   return (
     <p className="eyebrow">
@@ -32,6 +39,7 @@ function PawWalk({ flip = false }: { flip?: boolean }) {
 export default function Home() {
   const p = profile;
   const words = [...p.rotatingWords, p.rotatingWords[0]];
+  const countries = byCountry(p.places);
 
   return (
     <>
@@ -120,13 +128,16 @@ export default function Home() {
               <br />
               paw prints in.
             </h2>
+            <p className="travel-count">
+              <strong>{p.places.length}</strong> cities <Paw size={14} /> <strong>{countries.length}</strong> countries &amp; regions
+            </p>
             <p className="muted">Drag the globe to spin it. Every paw is a city I&apos;ve been to.</p>
             <ol className="journal">
-              {p.places.map((pl) => (
-                <li key={pl.city}>
-                  <span className="journal-city">{pl.city}</span>
+              {countries.map(([country, cities]) => (
+                <li key={country}>
+                  <span className="journal-city">{country}</span>
                   <span className="journal-dots" aria-hidden="true" />
-                  <span className="journal-note">{pl.note}</span>
+                  <span className="journal-note">{cities.length === 1 && cities[0] === country ? "" : cities.join(" · ")}</span>
                 </li>
               ))}
             </ol>

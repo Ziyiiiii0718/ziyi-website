@@ -2,7 +2,7 @@
 // Mochi (the AI cat) also reads it, so it can only say things written here.
 // Anything in [square brackets] is a placeholder for you to fill in.
 
-export type Place = { city: string; lat: number; lon: number; note: string };
+export type Place = { city: string; country: string; lat: number; lon: number; note?: string };
 export type Recipe = { name: string; tag: string; ingredients: string; story: string };
 export type Friend = { name: string; caption: string; photo?: string };
 export type Project = {
@@ -35,9 +35,24 @@ export const profile = {
 
   // The first place is "home"; arcs on the globe fly from it to the others.
   places: [
-    { city: "Hamilton", lat: 43.26, lon: -79.92, note: "Home base · McMaster" },
-    { city: "Shanghai", lat: 31.23, lon: 121.47, note: "[Your story about Shanghai]" },
-    // { city: "Tokyo", lat: 35.68, lon: 139.69, note: "Ate way too many taiyaki" },
+    { city: "Hamilton", country: "Canada", lat: 43.26, lon: -79.92, note: "Home base · McMaster" },
+    { city: "Québec City", country: "Canada", lat: 46.81, lon: -71.21 },
+    { city: "Montréal", country: "Canada", lat: 45.5, lon: -73.57 },
+    { city: "Vancouver", country: "Canada", lat: 49.28, lon: -123.12 },
+    { city: "Cancún", country: "Mexico", lat: 21.16, lon: -86.85 },
+    { city: "Shanghai", country: "China", lat: 31.23, lon: 121.47 },
+    { city: "Hong Kong", country: "Hong Kong", lat: 22.32, lon: 114.17 },
+    { city: "Taiwan", country: "Taiwan", lat: 25.03, lon: 121.56 },
+    { city: "Seoul", country: "South Korea", lat: 37.57, lon: 126.98 },
+    { city: "Tokyo", country: "Japan", lat: 35.68, lon: 139.69 },
+    { city: "Kyoto", country: "Japan", lat: 35.01, lon: 135.77 },
+    { city: "Osaka", country: "Japan", lat: 34.69, lon: 135.5 },
+    { city: "Okinawa", country: "Japan", lat: 26.21, lon: 127.68 },
+    { city: "Chiang Mai", country: "Thailand", lat: 18.79, lon: 98.98 },
+    { city: "Pattaya", country: "Thailand", lat: 12.93, lon: 100.88 },
+    { city: "Phuket", country: "Thailand", lat: 7.88, lon: 98.39 },
+    { city: "Bohol", country: "Philippines", lat: 9.85, lon: 124.14 },
+    // Add more: { city: "…", country: "…", lat: …, lon: …, note: "optional story" },
   ] as Place[],
 
   recipes: [
@@ -133,7 +148,7 @@ export function buildSystemPrompt(): string {
     `- Skills: ${p.about.skills}.`,
     ...p.experience.map((e) => `- Experience: ${e.role}. ${e.detail}`),
     ...p.projects.map((pr) => `- Project "${pr.name}": ${pr.blurb} Tech: ${pr.tech}.`),
-    `- Places visited: ${p.places.map((pl) => `${pl.city} (${clean(pl.note)})`).join(", ")}.`,
+    `- Places visited: ${p.places.map((pl) => `${pl.city}, ${pl.country}${pl.note ? ` (${clean(pl.note)})` : ""}`).join("; ")}.`,
     `- Bakes: ${p.recipes.filter((r) => !r.name.includes("[")).map((r) => r.name).join(", ") || "(not shared yet)"}.`,
     ...p.mochiNotes.map((n) => `- ${n}`),
     p.links.email ? `- Contact email: ${p.links.email}` : `- Contact: GitHub ${p.links.github}`,
