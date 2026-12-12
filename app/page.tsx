@@ -210,7 +210,10 @@ export default function Home() {
                 <article className="project">
                   <span className="project-num">0{i + 1}</span>
                   <div className="project-body">
-                    <h3>{pr.name}</h3>
+                    <h3>
+                      {pr.name}
+                      {pr.status && <span className="project-status">{pr.status}</span>}
+                    </h3>
                     <p>{pr.blurb}</p>
                     <p className="project-tech">{pr.tech}</p>
                   </div>

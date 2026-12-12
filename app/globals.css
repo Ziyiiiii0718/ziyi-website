@@ -622,6 +622,17 @@ h2 {
   max-width: 640px;
   color: var(--muted);
 }
+.project-status {
+  display: inline-block;
+  margin-left: 12px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--butter);
+  color: var(--ink);
+  font: 700 13px/1.6 var(--body);
+  vertical-align: middle;
+  transform: rotate(-3deg);
+}
 .project .project-tech {
   font-weight: 700;
   font-size: 15px;

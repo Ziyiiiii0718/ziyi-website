@@ -11,6 +11,8 @@ export type Project = {
   tech: string;
   live?: string;
   code?: string;
+  /** Short status badge, e.g. "In progress". Leave out for finished projects. */
+  status?: string;
 };
 
 export const profile = {
@@ -78,9 +80,9 @@ export const profile = {
 
   // Put photos in public/friends/ and set photo: "/friends/xxx.jpg"
   friends: [
-    { name: "[Pet name]", caption: "[Who they are]" },
+    { name: "Potato", caption: "One of my two guinea pigs, and half the reason PiggieVault exists" },
+    { name: "Annie", caption: "My other guinea pig, the other half of that reason" },
     { name: "[A cat you met]", caption: "[Where you met]" },
-    { name: "[A dog you met]", caption: "[Where you met]" },
     { name: "[Another tiny friend]", caption: "[A fun fact]" },
   ] as Friend[],
 
@@ -92,6 +94,14 @@ export const profile = {
       tech: "Next.js · TypeScript · FastAPI · Supabase · OpenCLIP",
       live: "https://guineapig-valet.vercel.app/",
       code: "https://github.com/Ziyiiiii0718/Guineapig-valet",
+    },
+    {
+      name: "Syllabot",
+      blurb:
+        "A study assistant that answers questions only from my own course materials, cites the page each answer comes from, and says so when the materials don't cover a question. Retrieval quality is measured on a hand-labelled eval set (recall@k, MRR, abstention, citation precision).",
+      tech: "Python · FastAPI · sentence-transformers · Supabase pgvector · Next.js · Claude API",
+      code: "https://github.com/Ziyiiiii0718/syllabot",
+      status: "In progress",
     },
     {
       name: "Personal Dashboard",
@@ -128,6 +138,8 @@ export const profile = {
   // Extra facts only Mochi needs to know. Write them in your own words.
   mochiNotes: [
     "Ziyi loves baking, traveling and small animals.",
+    "Ziyi has two guinea pigs, Potato and Annie. They are her first pets, and they inspired PiggieVault.",
+    "Ziyi plays Genshin Impact and loves its story, characters and open-world exploration.",
   ],
 };
 
@@ -147,7 +159,7 @@ export function buildSystemPrompt(): string {
     `- Interests: ${p.about.interests}.`,
     `- Skills: ${p.about.skills}.`,
     ...p.experience.map((e) => `- Experience: ${e.role}. ${e.detail}`),
-    ...p.projects.map((pr) => `- Project "${pr.name}": ${pr.blurb} Tech: ${pr.tech}.`),
+    ...p.projects.map((pr) => `- Project "${pr.name}"${pr.status ? ` (${pr.status})` : ""}: ${pr.blurb} Tech: ${pr.tech}.`),
     `- Places visited: ${p.places.map((pl) => `${pl.city}, ${pl.country}${pl.note ? ` (${clean(pl.note)})` : ""}`).join("; ")}.`,
     `- Bakes: ${p.recipes.filter((r) => !r.name.includes("[")).map((r) => r.name).join(", ") || "(not shared yet)"}.`,
     ...p.mochiNotes.map((n) => `- ${n}`),
@@ -164,7 +176,9 @@ export function fallbackAnswer(q: string): string {
   if (/hire|co-?op|intern|job|resume|available|实习|工作/.test(s))
     return `Yes! ${p.name} is looking for ${p.about.lookingFor}. Scroll down to Projects, or find her on GitHub.`;
   if (/project|buil[dt]|code|made|work|项目/.test(s))
-    return `Her favourites are PiggieVault (a guinea pig photo + care app with OpenCLIP) and a Personal Dashboard with an AI meal logger. Both are in the Projects section.`;
+    return `Her favourites are PiggieVault (a guinea pig photo + care app with OpenCLIP) and Syllabot (a course Q&A assistant that cites its sources, still in progress). Both are in the Projects section.`;
+  if (/guinea|piggie|potato|annie|豚鼠|荷兰猪/.test(s))
+    return `She has two guinea pigs, Potato and Annie! They're her first pets, and they inspired PiggieVault. Mrrp.`;
   if (/love|like|hobb|fun|bake|travel|animal|cat|pet|喜欢|爱好/.test(s))
     return `Baking, traveling and tiny animals! Spin her globe or flip her recipe cards below. Mrrp.`;
   return `Mrrp, good question! I only know what ${p.name} wrote about herself, and that's not in my notes yet. You could ask her directly on GitHub.`;
